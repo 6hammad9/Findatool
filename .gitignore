@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+npm-debug.log*
+.pnp.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.cache/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Build / runtime
+dist/
+build/
+*.log
+
+# Local scratch data — keep curated datasets, ignore raw dumps
+data/*.tmp.json
+data/*.bak.json

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Search & Rec System</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-soft: #1e40af;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    max-width: 900px;
+  }
+  h1 { margin: 0 0 0.25rem; font-size: 1.75rem; }
+  .subtitle { color: var(--muted); margin: 0 0 2rem; font-size: 0.95rem; }
+  .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  input[type="text"] {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  button {
+    padding: 0.75rem 1.5rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  button:hover { background: var(--accent-soft); }
+  .examples { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .example {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .example:hover { border-color: var(--accent); color: var(--text); }
+  .meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .badge-hit { background: var(--green); color: #022c22; }
+  .badge-miss { background: var(--orange); color: #422006; }
+  .mono { font-family: ui-monospace, monospace; font-size: 0.75rem; }
+  .result {
+    background: var(--card);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--border);
+  }
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .result-title { font-size: 1.05rem; font-weight: 600; flex: 1; }
+  .score-bar {
+    flex: 0 0 100px;
+    height: 6px;
+    background: #334155;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--accent), var(--green));
+  }
+  .score-num {
+    font-family: ui-monospace, monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+    min-width: 50px;
+    text-align: right;
+  }
+  .snippet { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }
+  .click-btn {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.75rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .click-btn:hover { border-color: var(--accent); color: var(--text); background: transparent; }
+  .click-btn.clicked { color: var(--green); border-color: var(--green); }
+  .history {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .history h3 {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .history-list { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .history-tag {
+    background: var(--card);
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-family: ui-monospace, monospace;
+    border: 1px solid var(--border);
+  }
+  .empty { color: var(--muted); font-style: italic; }
+  .error {
+    background: #7f1d1d;
+    border: 1px solid #ef4444;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+  }
+  .pipeline {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .pipeline ol { margin: 0.5rem 0 0 1.25rem; padding: 0; }
+  .pipeline li { margin: 0.2rem 0; }
+  .pipeline code { color: var(--text); background: #0b1220; padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <h1>Search &amp; Rec System</h1>
+  <p class="subtitle">Type anything. The system embeds your query into a 384-dimensional vector and finds the closest documents in Redis.</p>
+
+  <div class="pipeline">
+    <strong style="color:var(--text)">What happens on each search:</strong>
+    <ol>
+      <li>Browser <code>POST /api/v1/search</code> &rarr; <code>search-api</code> (Node)</li>
+      <li><code>search-api</code> checks <code>redis</code> cache &rarr; if hit, returns instantly</li>
+      <li>Else <code>search-api</code> calls <code>embed-svc</code> (Python) to vectorize your query</li>
+      <li><code>search-api</code> runs <code>FT.SEARCH KNN</code> on Redis Stack to find nearest docs</li>
+      <li>Result is cached for 5 min &amp; returned to browser</li>
+    </ol>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="q" placeholder="Try: how do I learn python" />
+    <button id="searchBtn">Search</button>
+  </div>
+
+  <div class="examples">
+    <span class="example" data-q="how do I learn python">how do I learn python</span>
+    <span class="example" data-q="best italian dinner recipes">best italian dinner recipes</span>
+    <span class="example" data-q="containerized microservices on the cloud">containerized microservices on the cloud</span>
+    <span class="example" data-q="machine learning models">machine learning models</span>
+    <span class="example" data-q="outdoor adventure activities">outdoor adventure activities</span>
+    <span class="example" data-q="strumming songs at a campfire">strumming songs at a campfire</span>
+  </div>
+
+  <div id="meta" class="meta" style="display:none"></div>
+  <div id="error" class="error" style="display:none"></div>
+  <div id="results"></div>
+
+  <div class="history">
+    <h3>Your click history (stored in Redis)</h3>
+    <div id="history" class="history-list"><span class="empty">no clicks yet</span></div>
+  </div>
+
+<script>
+const USER_ID = 'demo-user'
+const $ = (sel) => document.querySelector(sel)
+const clickHistory = []
+
+async function search(q) {
+  if (!q) return
+  $('#error').style.display = 'none'
+  $('#meta').style.display = 'none'
+  $('#results').innerHTML = '<p style="color:var(--muted)">searching...</p>'
+
+  try {
+    const t0 = performance.now()
+    const res = await fetch('/api/v1/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: q, userId: USER_ID })
+    })
+    const data = await res.json()
+    const ms = Math.round(performance.now() - t0)
+    if (!res.ok) throw new Error(data.error || 'request failed')
+    render(data, q, ms)
+  } catch (e) {
+    $('#error').textContent = 'Error: ' + e.message
+    $('#error').style.display = 'block'
+    $('#results').innerHTML = ''
+  }
+}
+
+function render(data, q, ms) {
+  $('#meta').style.display = 'flex'
+  $('#meta').innerHTML =
+    `<span><b>${data.results.length}</b> results</span>` +
+    `<span>${ms} ms</span>` +
+    `<span>cache: <span class="badge ${data.cacheHit ? 'badge-hit' : 'badge-miss'}">${data.cacheHit ? 'HIT' : 'MISS'}</span></span>` +
+    `<span class="mono">requestId: ${data.requestId}</span>`
+
+  if (!data.results.length) {
+    $('#results').innerHTML = '<p class="empty">no matching docs</p>'
+    return
+  }
+
+  $('#results').innerHTML = data.results.map(r => {
+    const pct = Math.max(0, Math.min(100, r.score * 100))
+    return `
+      <div class="result">
+        <div class="result-header">
+          <div class="result-title">#${r.rank}. ${esc(r.title)}</div>
+          <div class="score-bar"><div class="score-fill" style="width:${pct}%"></div></div>
+          <div class="score-num">${r.score.toFixed(3)}</div>
+        </div>
+        <div class="snippet">${esc(r.snippet)}</div>
+        <button class="click-btn" data-doc="${r.docId}" data-rank="${r.rank}" data-q="${esc(q)}">Click this result</button>
+      </div>
+    `
+  }).join('')
+
+  document.querySelectorAll('.click-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const ok = await recordClick(btn.dataset.doc, btn.dataset.q, parseInt(btn.dataset.rank, 10) - 1)
+      if (ok) { btn.textContent = '✓ click recorded'; btn.classList.add('clicked') }
+    })
+  })
+}
+
+async function recordClick(docId, query, position) {
+  try {
+    const res = await fetch('/api/v1/click', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: USER_ID, query, docId, position })
+    })
+    if (res.ok) {
+      clickHistory.unshift(docId)
+      renderHistory()
+      return true
+    }
+  } catch (e) { console.error(e) }
+  return false
+}
+
+function renderHistory() {
+  if (!clickHistory.length) {
+    $('#history').innerHTML = '<span class="empty">no clicks yet</span>'
+    return
+  }
+  $('#history').innerHTML = clickHistory.slice(0, 20).map(d => `<span class="history-tag">${d}</span>`).join('')
+}
+
+function esc(s) {
+  return String(s).replace(/[<>&"']/g, c => ({ '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;' })[c])
+}
+
+$('#searchBtn').addEventListener('click', () => search($('#q').value.trim()))
+$('#q').addEventListener('keypress', e => { if (e.key === 'Enter') search($('#q').value.trim()) })
+document.querySelectorAll('.example').forEach(e => {
+  e.addEventListener('click', () => { $('#q').value = e.dataset.q; search(e.dataset.q) })
+})
+</script>
+</body>
+</html>

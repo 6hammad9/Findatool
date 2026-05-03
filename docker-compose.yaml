@@ -1,0 +1,48 @@
+networks:
+  rec-net:
+    driver: bridge
+
+volumes:
+  redis-data:
+
+services:
+
+  redis:
+    image: redis/redis-stack-server:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - rec-net
+
+  embed-svc:
+    build:
+      context: .
+      dockerfile: services/embed_svc/Dockerfile
+    ports:
+      - "8001:8001"
+    networks:
+      - rec-net
+
+  search-api:
+    build:
+      context: .
+      dockerfile: services/search_api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: search-api
+      PORT: 8000
+      REDIS_URL: redis://redis:6379
+      KAFKA_BROKERS: host.docker.internal:9092
+      EMBED_SVC_URL: http://embed-svc:8001
+      RERANKER_SVC_URL: http://host.docker.internal:8002
+      CACHE_ENABLED: "true"
+      RERANKER_ENABLED: "false"
+    networks:
+      - rec-net
+    depends_on:
+      - redis
+      - embed-svc

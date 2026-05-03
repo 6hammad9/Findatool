@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "seed": "node scripts/seed.js",
+    "scrape:tools": "node --env-file=.env scripts/scrape_tools.js",
+    "seed:tools": "node scripts/seed_tools.js"
+  },
+  "dependencies": {
+    "axios": "^1.13.6",
+    "kafkajs": "^2.2.4",
+    "redis": "^5.11.0",
+    "uuid": "^13.0.0"
+  }
+}
