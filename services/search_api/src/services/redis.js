@@ -91,6 +91,25 @@ async function incrementDocCTR(query, docId, weight = 1.0) {
 
 const INDEX_NAME = 'idx:docs'
 
+// Fetch click counts for a list of slugs given a query string. Returns a Map
+// of slug → click_count (0 if never clicked). Single round trip via ZMSCORE.
+async function getClickScores(query, slugs) {
+  if (!slugs || slugs.length === 0) return new Map()
+  const normalized = query.toLowerCase().trim()
+  const key = `clicks:q:${normalized}`
+  let scores
+  try {
+    scores = await getClient().zmScore(key, slugs)
+  } catch {
+    // Fallback if zmScore not supported — sequential ZSCORE calls
+    scores = await Promise.all(slugs.map((s) => getClient().zScore(key, s)))
+  }
+  return new Map(slugs.map((s, i) => {
+    const v = scores?.[i]
+    return [s, v === null || v === undefined ? 0 : Number(v)]
+  }))
+}
+
 async function vectorSearch(embedding, k = 10) {
   const buffer = Buffer.from(new Float32Array(embedding).buffer)
   const result = await getClient().ft.search(
@@ -124,4 +143,5 @@ module.exports = {
   recordClick,
   incrementDocCTR,
   vectorSearch,
+  getClickScores,
 }

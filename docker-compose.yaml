@@ -25,6 +25,15 @@ services:
     networks:
       - rec-net
 
+  reranker-svc:
+    build:
+      context: .
+      dockerfile: services/reranker_svc/Dockerfile
+    ports:
+      - "8002:8002"
+    networks:
+      - rec-net
+
   search-api:
     build:
       context: .
@@ -38,11 +47,12 @@ services:
       REDIS_URL: redis://redis:6379
       KAFKA_BROKERS: host.docker.internal:9092
       EMBED_SVC_URL: http://embed-svc:8001
-      RERANKER_SVC_URL: http://host.docker.internal:8002
+      RERANKER_SVC_URL: http://reranker-svc:8002
       CACHE_ENABLED: "true"
-      RERANKER_ENABLED: "false"
+      RERANKER_ENABLED: "true"
     networks:
       - rec-net
     depends_on:
       - redis
       - embed-svc
+      - reranker-svc
